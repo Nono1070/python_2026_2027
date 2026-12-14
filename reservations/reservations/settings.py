@@ -130,6 +130,7 @@ MAILERS = {
         'BACKEND': 'django.core.mail.backends.console.EmailBackend',
     },
 }
+DEFAULT_AUTO_FIELD = 'django.db.models.BigAutoField'
 from django.db.backends.mysql.features import DatabaseFeatures
 DatabaseFeatures.minimum_database_version = property(lambda self: (10, 4))
 DatabaseFeatures.can_return_columns_from_insert = property(lambda self: False)
