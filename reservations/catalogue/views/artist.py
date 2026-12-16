@@ -1,7 +1,9 @@
-from django.shortcuts import render, redirect
+from django.shortcuts import render, redirect, get_object_or_404
 from django.http import Http404
+from django.contrib import messages
 from catalogue.models import Artist
 from catalogue.forms import ArtistForm
+
 
 def index(request):
     artists = Artist.objects.all()
@@ -10,6 +12,7 @@ def index(request):
         'artists': artists,
         'title': title,
     })
+
 
 def show(request, artist_id):
     try:
@@ -24,50 +27,54 @@ def show(request, artist_id):
 
 
 def create(request):
-    # Formulaire vide (ou rempli avec ce que l'utilisateur a envoyé)
     form = ArtistForm(request.POST or None)
 
     if request.method == 'POST':
         if form.is_valid():
-            form.save()                               # crée l'artiste dans la base
-            return redirect('catalogue:artist-index') # retour à la liste
+            form.save()
+            messages.success(request, "Nouvel artiste créé avec succès.")
+            return redirect('catalogue:artist-index')
+        else:
+            messages.error(request, "Échec de l'ajout d'un nouvel artiste !")
 
     return render(request, 'artist/create.html', {
         'form': form,
     })
 
+
 def edit(request, artist_id):
-    # 1. On récupère l'artiste à modifier
     artist = Artist.objects.get(id=artist_id)
-    # 2. On crée le formulaire, prérempli avec cet artiste
     form = ArtistForm(request.POST or None, instance=artist)
 
-    # 3. Si le formulaire a été envoyé (POST) avec _method = PUT
     if request.method == 'POST':
         method = request.POST.get('_method', '').upper()
         if method == 'PUT':
             if form.is_valid():
-                form.save()   # enregistre dans la base
+                form.save()
+                messages.success(request, "Artiste modifié avec succès.")
                 return render(request, 'artist/show.html', {
                     'artist': artist,
                 })
+            else:
+                messages.error(request, "Échec de la modification de l'artiste !")
 
-    # 4. Sinon (1re visite ou erreur), on affiche le formulaire
     return render(request, 'artist/edit.html', {
         'form': form,
         'artist': artist,
     })
 
+
 def delete(request, artist_id):
-    # On récupère l'artiste, ou on affiche une erreur 404 s'il n'existe pas
     artist = get_object_or_404(Artist, id=artist_id)
 
     if request.method == 'POST':
         method = request.POST.get('_method', '').upper()
         if method == 'DELETE':
-            artist.delete()                           # supprime de la base
-            return redirect('catalogue:artist-index') # retour à la liste
+            artist.delete()
+            messages.success(request, "Artiste supprimé avec succès.")
+            return redirect('catalogue:artist-index')
 
+    messages.error(request, "Échec de la suppression de l'artiste !")
     return render(request, 'artist/show.html', {
         'artist': artist,
     })
