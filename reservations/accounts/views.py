@@ -4,10 +4,12 @@ from django.views.generic import CreateView
 from django.contrib.auth.mixins import UserPassesTestMixin
 from django.shortcuts import redirect
 from django.contrib import messages
+from .forms import UserSignUpForm
+
 
 
 class UserSignUpView(UserPassesTestMixin, CreateView):
-    form_class = UserCreationForm                 # formulaire fourni par Django
+    form_class = UserSignUpForm              # formulaire fourni par Django
     success_url = reverse_lazy("login")           # après l'inscription, on va vers la connexion
     template_name = "registration/signup.html"
 
