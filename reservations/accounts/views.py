@@ -3,7 +3,8 @@ from django.views.generic.edit import CreateView, UpdateView
 from django.contrib.auth.mixins import UserPassesTestMixin
 from django.contrib.auth.decorators import login_required
 from django.contrib.auth.models import User
-from django.shortcuts import redirect, render
+from django.contrib.auth import logout                      # 🆕
+from django.shortcuts import redirect, render, get_object_or_404   # 🆕 get_object_or_404
 from django.contrib import messages
 from .forms import UserSignUpForm, UserUpdateForm
 
@@ -58,3 +59,23 @@ class UserUpdateView(UserPassesTestMixin, UpdateView):
     def form_valid(self, form):
         messages.success(self.request, "Profil modifié avec succès.")
         return super().form_valid(form)
+
+
+# ---------- Supprimer son compte ----------
+@login_required
+def delete(request, pk):
+    if request.method == 'POST':
+        method = request.POST.get('_method', '').upper()
+        if method == 'DELETE':
+            # On ne peut supprimer QUE son propre compte
+            if request.user.id == pk:
+                user = get_object_or_404(User, id=pk)
+                logout(request)          # 1. on déconnecte
+                user.delete()            # 2. on supprime (user_meta suit en CASCADE)
+                messages.success(request, "Compte supprimé avec succès.")
+            else:
+                messages.error(request, "Suppression d'un autre compte interdite !")
+            return redirect('home')
+
+    messages.error(request, "Suppression interdite (méthode incorrecte) !")
+    return redirect('home')
