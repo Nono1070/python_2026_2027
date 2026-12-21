@@ -1,0 +1,16 @@
+{% extends "layouts/base.html" %}
+
+{% block title %}Profil{% endblock %}
+
+{% block content %}
+    <div>
+        <h2>{{ request.user.first_name }} {{ request.user.last_name }}</h2>
+        <p>Login : {{ request.user.username }}</p>
+        <p>Email : {{ request.user.email }}</p>
+        <p>Langue : {{ user_language }}</p>
+    </div>
+    <ul>
+        <li><a href="{% url 'accounts:user-update' request.user.id %}">Modifier</a></li>
+        <li><a href="{% url 'password_change' %}">Modifier le mot de passe</a></li>
+    </ul>
+{% endblock %}

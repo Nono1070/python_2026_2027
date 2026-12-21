@@ -1,23 +1,60 @@
-from django.contrib.auth.forms import UserCreationForm
 from django.urls import reverse_lazy
-from django.views.generic import CreateView
+from django.views.generic.edit import CreateView, UpdateView
 from django.contrib.auth.mixins import UserPassesTestMixin
-from django.shortcuts import redirect
+from django.contrib.auth.decorators import login_required
+from django.contrib.auth.models import User
+from django.shortcuts import redirect, render
 from django.contrib import messages
-from .forms import UserSignUpForm
+from .forms import UserSignUpForm, UserUpdateForm
 
 
-
+# ---------- Inscription ----------
 class UserSignUpView(UserPassesTestMixin, CreateView):
-    form_class = UserSignUpForm              # formulaire fourni par Django
-    success_url = reverse_lazy("login")           # après l'inscription, on va vers la connexion
+    form_class = UserSignUpForm
+    success_url = reverse_lazy("login")
     template_name = "registration/signup.html"
 
-    # Qui a le droit de voir cette page ?
     def test_func(self):
         return self.request.user.is_anonymous or self.request.user.is_superuser
 
-    # Que faire si quelqu'un n'a pas le droit ?
     def handle_no_permission(self):
         messages.error(self.request, "Vous êtes déjà inscrit !")
         return redirect('home')
+
+
+# ---------- Consulter son profil ----------
+@login_required
+def profile(request):
+    languages = {
+        "fr": "Français",
+        "en": "English",
+        "nl": "Nederlands",
+    }
+    user_language = ""
+    if hasattr(request.user, 'usermeta'):
+        user_language = languages.get(request.user.usermeta.langue, "")
+
+    return render(request, 'user/profile.html', {
+        "user_language": user_language,
+    })
+
+
+# ---------- Modifier son profil ----------
+class UserUpdateView(UserPassesTestMixin, UpdateView):
+    model = User
+    form_class = UserUpdateForm
+    success_url = reverse_lazy("accounts:user-profile")
+    template_name = "user/update.html"
+
+    def test_func(self):
+        pk_in_url = self.kwargs['pk']
+        return (self.request.user.is_authenticated and self.request.user.id == pk_in_url) \
+               or self.request.user.is_superuser
+
+    def handle_no_permission(self):
+        messages.error(self.request, "Vous n'avez pas l'autorisation d'accéder à cette page !")
+        return redirect('accounts:user-profile')
+
+    def form_valid(self, form):
+        messages.success(self.request, "Profil modifié avec succès.")
+        return super().form_valid(form)
