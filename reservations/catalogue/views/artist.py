@@ -1,10 +1,12 @@
 from django.shortcuts import render, redirect, get_object_or_404
 from django.http import Http404
 from django.contrib import messages
+from django.contrib.auth.decorators import login_required, permission_required
 from catalogue.models import Artist
 from catalogue.forms import ArtistForm
 
 
+# Voir : tout le monde
 def index(request):
     artists = Artist.objects.all()
     title = 'Liste des artistes'
@@ -26,6 +28,9 @@ def show(request, artist_id):
     })
 
 
+# Ajouter : il faut être connecté ET avoir la permission add_artist
+@login_required
+@permission_required('catalogue.add_artist', raise_exception=True)
 def create(request):
     form = ArtistForm(request.POST or None)
 
@@ -42,8 +47,11 @@ def create(request):
     })
 
 
+# Modifier : il faut être connecté ET avoir la permission change_artist
+@login_required
+@permission_required('catalogue.change_artist', raise_exception=True)
 def edit(request, artist_id):
-    artist = Artist.objects.get(id=artist_id)
+    artist = get_object_or_404(Artist, id=artist_id)
     form = ArtistForm(request.POST or None, instance=artist)
 
     if request.method == 'POST':
@@ -64,6 +72,9 @@ def edit(request, artist_id):
     })
 
 
+# Supprimer : il faut être connecté ET avoir la permission delete_artist
+@login_required
+@permission_required('catalogue.delete_artist', raise_exception=True)
 def delete(request, artist_id):
     artist = get_object_or_404(Artist, id=artist_id)
 
