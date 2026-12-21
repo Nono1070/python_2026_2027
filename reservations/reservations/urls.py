@@ -1,11 +1,13 @@
 from django.contrib import admin
 from django.urls import include, path
 from django.contrib.auth import views as auth_views
+from django.views.generic.base import TemplateView 
 
 urlpatterns = [
     # Toutes les pages d'authentification de Django (login, logout, password_reset...)
+    path('', TemplateView.as_view(template_name='home.html'), name='home'), 
     path('accounts/', include('django.contrib.auth.urls')),
-
+    
     path('catalogue/', include('catalogue.urls')),
 
     # Mot de passe oublié dans l'admin
