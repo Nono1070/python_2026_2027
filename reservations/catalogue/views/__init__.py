@@ -1,1 +1,2 @@
-from . import artist
+from .artist import *
+from .type import *

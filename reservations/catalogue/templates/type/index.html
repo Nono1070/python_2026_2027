@@ -1,0 +1,14 @@
+{% extends 'layouts/base.html' %}
+
+{% block title %}Liste des types{% endblock %}
+
+{% block content %}
+    <h2>{{ title }}</h2>
+    <ul>
+    {% for type in types %}
+        <li><a href="{% url 'catalogue:type-show' type.id %}">{{ type.type }}</a></li>
+    {% empty %}
+        <li>Aucun type.</li>
+    {% endfor %}
+    </ul>
+{% endblock %}
