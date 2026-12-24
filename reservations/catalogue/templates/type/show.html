@@ -4,5 +4,15 @@
 
 {% block content %}
     <h2>{{ type.type|title }}</h2>
+
+    <h3>Artistes</h3>
+    <ul>
+    {% for at in type.t_artistTypes.all %}
+        <li>{{ at.artist.firstname }} {{ at.artist.lastname }}</li>
+    {% empty %}
+        <li>Aucun artiste.</li>
+    {% endfor %}
+    </ul>
+
     <nav><a href="{% url 'catalogue:type-index' %}">Retour à l'index</a></nav>
 {% endblock %}

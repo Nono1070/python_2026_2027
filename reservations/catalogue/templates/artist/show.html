@@ -5,6 +5,15 @@
 {% block content %}
     <h2>{{ artist.firstname }} {{ artist.lastname }}</h2>
 
+    <h3>Types</h3>
+    <ul>
+    {% for at in artist.a_artistTypes.all %}
+        <li>{{ at.type.type }}</li>
+    {% empty %}
+        <li>Aucun type.</li>
+    {% endfor %}
+    </ul>
+
     {% if perms.catalogue.change_artist %}
     <div><a href="{% url 'catalogue:artist-edit' artist.id %}">Modifier</a></div>
     {% endif %}
