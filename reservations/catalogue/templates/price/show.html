@@ -1,0 +1,11 @@
+{% extends 'layouts/base.html' %}
+
+{% block title %}{{ title }}{% endblock %}
+
+{% block content %}
+    <h2>Tarif {{ price.type|title }}</h2>
+    <p>{{ price.description }}</p>
+    <p>{{ price.price|floatformat:2 }} €</p>
+    <p>Validité : du {{ price.start_date }} au {{ price.end_date }}</p>
+    <nav><a href="{% url 'catalogue:price-index' %}">Retour à l'index</a></nav>
+{% endblock %}

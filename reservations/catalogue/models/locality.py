@@ -6,7 +6,7 @@ class Locality(models.Model):
     postal_code = models.CharField(max_length=6)
 
     def __str__(self):
-        return f"{self.locality} : {self.postal_code} "
+        return f"{self.postal_code} {self.locality} "
 
     class Meta:
         db_table = "localities"

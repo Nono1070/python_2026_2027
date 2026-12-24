@@ -1,0 +1,18 @@
+{% extends 'layouts/base.html' %}
+
+{% block title %}Liste des localités{% endblock %}
+
+{% block content %}
+    <h2>{{ title }}</h2>
+    <ul>
+    {% for locality in localities %}
+        <li>
+            <a href="{% url 'catalogue:locality-show' locality.id %}">
+                {{ locality.postal_code }} {{ locality.locality }}
+            </a>
+        </li>
+    {% empty %}
+        <li>Aucune localité.</li>
+    {% endfor %}
+    </ul>
+{% endblock %}

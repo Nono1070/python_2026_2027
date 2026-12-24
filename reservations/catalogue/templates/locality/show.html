@@ -1,0 +1,8 @@
+{% extends 'layouts/base.html' %}
+
+{% block title %}{{ title }}{% endblock %}
+
+{% block content %}
+    <h2>{{ locality.postal_code }} {{ locality.locality|title }}</h2>
+    <nav><a href="{% url 'catalogue:locality-index' %}">Retour à l'index</a></nav>
+{% endblock %}
