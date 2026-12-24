@@ -18,7 +18,15 @@ class Show(models.Model):
     bookable = models.BooleanField(default=True)
     created_at = models.DateTimeField(auto_now_add=True)
     updated_at = models.DateTimeField(null=True)
-    artist_types = models.ManyToManyField("ArtistType",through="ArtistTypeShow",related_name="shows",
+    artist_types = models.ManyToManyField(
+        "ArtistType",
+        through="ArtistTypeShow",
+        related_name="shows",
+    )
+    prices = models.ManyToManyField(
+        "Price",
+        related_name="shows",
+        db_table="price_show",
     )
 
     def __str__(self):
